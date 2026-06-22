@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una pregunta importante 🏈</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --verde: #2D6A4F;
+    --verde-campo: #1B4332;
+    --blanco: #F8F5F0;
+    --amarillo: #F4C430;
+    --gris: #8a8a8a;
+    --rojo: #C0392B;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--verde-campo);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 59px,
+        rgba(255,255,255,0.06) 59px,
+        rgba(255,255,255,0.06) 60px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 59px,
+        rgba(255,255,255,0.06) 59px,
+        rgba(255,255,255,0.06) 60px
+      );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Líneas de campo de fútbol americano */
+  .field-lines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .yard-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.12);
+  }
+
+  /* Card principal */
+  .card {
+    position: relative;
+    z-index: 10;
+    background: var(--blanco);
+    border-radius: 20px;
+    padding: 48px 40px 40px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 6px var(--amarillo);
+  }
+
+  .emoji-ball {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 12px;
+    animation: bounce 1.4s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--amarillo);
+    color: var(--verde-campo);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    color: var(--verde-campo);
+    line-height: 1.05;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--gris);
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .btn-si {
+    background: var(--verde);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 36px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    font-family: 'Inter', sans-serif;
+    flex-shrink: 0;
+  }
+  .btn-si:hover { background: var(--verde-campo); transform: scale(1.04); }
+  .btn-si:active { transform: scale(0.97); }
+
+  .btn-no {
+    background: #fff;
+    color: var(--rojo);
+    border: 2px solid var(--rojo);
+    border-radius: 12px;
+    padding: 16px 28px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    position: absolute; /* se mueve por JS */
+    transition: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  /* Pantalla de SÍ */
+  .yes-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .yes-screen.visible { display: flex; }
+  .card.yes-mode .question-section { display: none; }
+  .card.yes-mode .yes-screen { display: flex; }
+
+  .confetti-emoji {
+    font-size: 56px;
+    animation: pop 0.5s cubic-bezier(0.36,0.07,0.19,0.97) both;
+  }
+  @keyframes pop {
+    0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+    70% { transform: scale(1.2) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .yes-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    color: var(--verde-campo);
+    letter-spacing: 1px;
+  }
+
+  .yes-msg {
+    font-size: 15px;
+    color: #444;
+    line-height: 1.7;
+  }
+
+  .yes-msg strong { color: var(--verde-campo); }
+
+  .heart-row {
+    font-size: 28px;
+    letter-spacing: 6px;
+    animation: heartbeat 1.2s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Líneas de yard -->
+<div class="field-lines" id="fieldLines"></div>
+
+<div class="card" id="card">
+
+  <!-- Sección de pregunta -->
+  <div class="question-section" id="questionSection">
+    <span class="emoji-ball">🏈</span>
+    <span class="tag">Mensaje importante</span>
+    <h1>¿Quieres salir conmigo?</h1>
+    <p class="subtitle">
+      He analizado todos los datos y la estadística es clara:<br>
+      tú + yo = <strong>temporada perfecta</strong> 🏆
+    </p>
+    <div class="buttons" id="buttonsContainer">
+      <button class="btn-si" id="btnSi" onclick="handleYes()">¡Sí! 🙌</button>
+      <button class="btn-no" id="btnNo">No</button>
+    </div>
+  </div>
+
+  <!-- Pantalla de SÍ -->
+  <div class="yes-screen" id="yesScreen">
+    <div class="confetti-emoji">🎉</div>
+    <div class="yes-title">¡TOUCHDOWN! 🏈</div>
+    <p class="yes-msg">
+      De tu fan #1,<br>
+      <strong>te quiero precioso</strong> 🥹💚
+    </p>
+    <div class="heart-row">💚🏈💚</div>
+  </div>
+
+</div>
+
+<script>
+  // --- Líneas de campo decorativas ---
+  const fl = document.getElementById('fieldLines');
+  for (let i = 1; i < 9; i++) {
+    const line = document.createElement('div');
+    line.className = 'yard-line';
+    line.style.top = (i * 11.1) + '%';
+    fl.appendChild(line);
+  }
+
+  // --- Lógica del botón "No" que huye ---
+  const btnNo = document.getElementById('btnNo');
+  const card = document.getElementById('card');
+
+  let noMoves = 0;
+  const maxMoves = 12; // después de muchos intentos, el botón se encoge
+
+  function moveNoButton() {
+    noMoves++;
+
+    // Reducir tamaño progresivamente
+    const scale = Math.max(0.4, 1 - noMoves * 0.05);
+    btnNo.style.transform = `scale(${scale})`;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const rect = btnNo.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+
+    let tries = 0;
+    let x, y;
+    do {
+      x = Math.random() * (vw - w - 40) + 20;
+      y = Math.random() * (vh - h - 40) + 20;
+      tries++;
+    } while (tries < 20 && isNearYes(x, y, w, h));
+
+    btnNo.style.position = 'fixed';
+    btnNo.style.left = x + 'px';
+    btnNo.style.top = y + 'px';
+
+    // Cambiar texto con sarcasmo suave
+    const texts = ['No', 'No...', 'Nooo', '¿En serio?', 'Ni de broma', '¡Escápate!', 'Huye 🏃', 'Jamás 😅', 'Olvídalo', 'Nope', '¡Corre!', 'Negativo'];
+    btnNo.textContent = texts[Math.min(noMoves - 1, texts.length - 1)];
+  }
+
+  function isNearYes(x, y, w, h) {
+    const siRect = document.getElementById('btnSi').getBoundingClientRect();
+    return !(x + w < siRect.left - 20 || x > siRect.right + 20 ||
+             y + h < siRect.top - 20 || y > siRect.bottom + 20);
+  }
+
+  // Desktop: huir al hover
+  btnNo.addEventListener('mouseenter', moveNoButton);
+  // Mobile: huir al touchstart
+  btnNo.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    moveNoButton();
+  }, { passive: false });
+  // Click/tap: también huir
+  btnNo.addEventListener('click', function(e) {
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  // Posición inicial del No (fuera del card para que no ocupe espacio)
+  window.addEventListener('load', () => {
+    const siRect = document.getElementById('btnSi').getBoundingClientRect();
+    btnNo.style.position = 'fixed';
+    btnNo.style.left = (siRect.right + 20) + 'px';
+    btnNo.style.top = siRect.top + 'px';
+  });
+
+  function handleYes() {
+    document.getElementById('questionSection').style.display = 'none';
+    document.getElementById('yesScreen').style.display = 'flex';
+    btnNo.style.display = 'none';
+
+    // Mini confetti de emojis
+    const emojis = ['🏈','💚','⭐','🎉','🏆','💛','🎊'];
+    for (let i = 0; i < 18; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.cssText = `
+          position:fixed;
+          font-size:${20 + Math.random() * 20}px;
+          left:${Math.random() * 100}vw;
+          top:-40px;
+          pointer-events:none;
+          z-index:999;
+          transition: top ${1.2 + Math.random()}s ease-in, opacity 0.3s;
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => {
+          el.style.top = (60 + Math.random() * 40) + 'vh';
+          el.style.opacity = '0';
+        }, 50);
+        setTimeout(() => el.remove(), 2500);
+      }, i * 100);
+    }
+  }
+</script>
+</body>
+</html>
